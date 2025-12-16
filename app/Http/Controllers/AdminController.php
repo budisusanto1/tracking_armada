@@ -1,16 +1,16 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Models\User;
 use App\Models\Armada;
 use App\Models\Driver;
 use App\Models\Jadwal;
 use App\Models\Tracking;
-use App\Models\User;
-use App\Services\ActivityLogService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use App\Http\Controllers\Controller;
+use App\Services\ActivityLogService;
+use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {

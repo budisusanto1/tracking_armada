@@ -1,19 +1,19 @@
 <?php
 
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\RegisterController;
-use App\Http\Controllers\AdminController;
-use App\Http\Controllers\DriverController;
-use App\Http\Controllers\SettingController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ActivityLogController;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AIController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Password;
+use App\Http\Controllers\AdminController;
 use Illuminate\Auth\Events\PasswordReset;
-
+use App\Http\Controllers\DriverController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SettingController;
+use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\ActivityLogController;
 // Authentication Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
@@ -37,10 +37,10 @@ Route::get('/debug/verification/{email}', function($email) {
     if (!$user) {
         return 'User tidak ditemukan';
     }
-    
+
     $verificationUrl = route('verification.verify', $user->email_verification_token);
     $otp = $user->otp_code;
-    
+
     return view('debug.verification', compact('user', 'verificationUrl', 'otp'));
 })->name('debug.verification');
 
@@ -51,11 +51,11 @@ Route::get('/forgot-password', function () {
 
 Route::post('/forgot-password', function (Request $request) {
     $request->validate(['email' => 'required|email']);
-    
+
     $status = Password::sendResetLink(
         $request->only('email')
     );
-    
+
     return $status === Password::RESET_LINK_SENT
         ? back()->with(['status' => __($status)])
         : back()->withErrors(['email' => __($status)]);
@@ -71,20 +71,20 @@ Route::post('/reset-password', function (Request $request) {
         'email' => 'required|email',
         'password' => 'required|min:8|confirmed',
     ]);
-    
+
     $status = Password::reset(
         $request->only('email', 'password', 'password_confirmation', 'token'),
         function ($user, $password) {
             $user->forceFill([
                 'password' => Hash::make($password)
             ])->setRememberToken(Str::random(60));
-            
+
             $user->save();
-            
+
             event(new PasswordReset($user));
         }
     );
-    
+
     return $status === Password::PASSWORD_RESET
         ? redirect()->route('login')->with('status', __($status))
         : back()->withErrors(['email' => [__($status)]]);
@@ -98,7 +98,7 @@ Route::get('/', function () {
 // Admin Routes
 Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
-    
+
     // Armada Management
     Route::get('/armada', [AdminController::class, 'armadaIndex'])->name('admin.armada.index');
     Route::get('/armada/create', [AdminController::class, 'armadaCreate'])->name('admin.armada.create');
@@ -106,7 +106,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::post('/armada', [AdminController::class, 'armadaStore'])->name('admin.armada.store');
     Route::put('/armada/{id}', [AdminController::class, 'armadaUpdate'])->name('admin.armada.update');
     Route::delete('/armada/{id}', [AdminController::class, 'armadaDestroy'])->name('admin.armada.destroy');
-    
+
     // Jadwal Management
     Route::get('/jadwal', [AdminController::class, 'jadwalIndex'])->name('admin.jadwal.index');
     Route::get('/jadwal/create', [AdminController::class, 'jadwalCreate'])->name('admin.jadwal.create');
@@ -115,12 +115,12 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/jadwal/{jadwal:id_jadwal}/edit', [AdminController::class, 'jadwalEdit'])->name('admin.jadwal.edit');
     Route::put('/jadwal/{jadwal:id_jadwal}', [AdminController::class, 'jadwalUpdate'])->name('admin.jadwal.update');
     Route::delete('/jadwal/{jadwal:id_jadwal}', [AdminController::class, 'jadwalDestroy'])->name('admin.jadwal.destroy');
-    
+
     // Tracking
     Route::get('/tracking', [AdminController::class, 'trackingIndex'])->name('admin.tracking.index');
     Route::get('/tracking/map', [AdminController::class, 'trackingMap'])->name('admin.tracking.map');
     Route::get('/tracking/data', [AdminController::class, 'trackingData'])->name('admin.tracking.data');
-    
+
     // Driver Management
     Route::get('/driver', [AdminController::class, 'driverIndex'])->name('admin.driver.index');
     Route::get('/driver/create', [AdminController::class, 'driverCreate'])->name('admin.driver.create');
@@ -128,21 +128,21 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/driver/{id}/edit', [AdminController::class, 'driverEdit'])->name('admin.driver.edit');
     Route::put('/driver/{id}', [AdminController::class, 'driverUpdate'])->name('admin.driver.update');
     Route::delete('/driver/{id}', [AdminController::class, 'driverDestroy'])->name('admin.driver.destroy');
-    
+
     // Laporan
     Route::get('/laporan/harian', [AdminController::class, 'laporanHarian'])->name('admin.laporan.harian');
-    
+
     // User Management
     Route::resource('users', UserController::class, ['as' => 'admin']);
     Route::put('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('admin.users.reset-password');
     Route::get('/users/{user}/activity-log', [UserController::class, 'activityLog'])->name('admin.users.activity-log');
-    
+
     // Settings
     Route::get('/settings', [SettingController::class, 'index'])->name('admin.settings.index');
     Route::put('/settings', [SettingController::class, 'update'])->name('admin.settings.update');
     Route::post('/settings', [SettingController::class, 'store'])->name('admin.settings.store');
     Route::delete('/settings/{setting}', [SettingController::class, 'destroy'])->name('admin.settings.destroy');
-    
+
     // Activity Logs
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('admin.activity-logs.index');
     Route::get('/activity-logs/{activity}', [ActivityLogController::class, 'show'])->name('admin.activity-logs.show');
@@ -155,7 +155,7 @@ Route::prefix('driver')->middleware(['auth', 'driver'])->group(function () {
     Route::get('/dashboard', [DriverController::class, 'dashboard'])->name('driver.dashboard');
     Route::get('/jadwal', [DriverController::class, 'jadwalHariIni'])->name('driver.jadwal');
     Route::get('/riwayat', [DriverController::class, 'riwayatPerjalanan'])->name('driver.riwayat');
-    
+
     // API Routes for GPS tracking
     Route::post('/update-location', [DriverController::class, 'updateLocation'])->name('driver.update-location');
     Route::post('/mulai-perjalanan', [DriverController::class, 'mulaiPerjalanan'])->name('driver.mulai-perjalanan');
@@ -182,3 +182,11 @@ Route::get('/dashboard', function () {
     }
     return redirect('/login');
 })->middleware('auth')->name('dashboard');
+
+Route::get('/chat', function () {
+    return view('ai');
+})->name('chat.ai');
+
+
+Route::post('/send', [AIController::class, 'chat'])->name('send.chat');
+

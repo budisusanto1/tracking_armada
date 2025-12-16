@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Tracking Armada')</title>
-    
+
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Leaflet CSS for maps -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    
+
     @stack('styles')
 </head>
 <body>
@@ -22,11 +22,11 @@
             <a class="navbar-brand" href="{{ route('dashboard') }}">
                 <i class="fas fa-truck"></i> Tracking Armada
             </a>
-            
+
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            
+
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     @if(auth()->user()->isAdmin())
@@ -35,29 +35,9 @@
                                 <i class="fas fa-tachometer-alt"></i> Dashboard
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('admin.armada.index') }}">
-                                <i class="fas fa-truck"></i> Armada
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('admin.jadwal.index') }}">
-                                <i class="fas fa-calendar"></i> Jadwal
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('admin.tracking.map') }}">
-                                <i class="fas fa-map-marker-alt"></i> Tracking
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('admin.driver.index') }}">
-                                <i class="fas fa-user"></i> Driver
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('admin.laporan.harian') }}">
-                                <i class="fas fa-chart-bar"></i> Laporan
+                       <li class="nav-item">
+                            <a class="nav-link" href="{{ route('chat.ai') }}">
+                                <i class="fas fa-users"></i> chat
                             </a>
                         </li>
                         <li class="nav-item">
@@ -93,11 +73,11 @@
                         </li>
                     @endif
                 </ul>
-                
+
                 <ul class="navbar-nav">
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <img src="{{ auth()->user()->photo_url }}" alt="Profile" 
+                            <img src="{{ auth()->user()->photo_url }}" alt="Profile"
                                  class="rounded-circle me-2" style="width: 24px; height: 24px; object-fit: cover;">
                             {{ auth()->user()->nama }}
                         </a>
@@ -171,7 +151,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    
+
     @stack('scripts')
 </body>
 </html>

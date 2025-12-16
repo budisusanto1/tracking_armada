@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\LogActivity;
 use App\Models\User;
+use App\Models\LogActivity;
 use Illuminate\Http\Request;
 
 class ActivityLogController extends Controller
@@ -87,7 +87,7 @@ class ActivityLogController extends Controller
 
         // Generate CSV
         $filename = 'activity_logs_' . date('Y-m-d_H-i-s') . '.csv';
-        
+
         $headers = [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
@@ -95,7 +95,7 @@ class ActivityLogController extends Controller
 
         $callback = function() use ($activities) {
             $file = fopen('php://output', 'w');
-            
+
             // Add headers
             fputcsv($file, [
                 'ID',
